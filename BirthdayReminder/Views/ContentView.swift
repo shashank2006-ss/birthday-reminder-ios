@@ -6,6 +6,7 @@ public struct ContentView: View {
 
     @State private var selectedTab = 0
     @State private var showingAddSheet = false
+    @State private var showingGeminiSettings = false
     @State private var personToEdit: Person? = nil
     @State private var personToQuickSend: Person? = nil
 
@@ -46,6 +47,13 @@ public struct ContentView: View {
             .navigationTitle("🎂 Birthday Reminder")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
+                ToolbarItem(placement: .navigationBarLeading) {
+                    Button(action: { showingGeminiSettings = true }) {
+                        Image(systemName: "sparkles")
+                            .font(.headline)
+                    }
+                }
+
                 ToolbarItem(placement: .principal) {
                     VStack {
                         Text("🎂 Birthday Reminder")
@@ -90,6 +98,9 @@ public struct ContentView: View {
                     person: person,
                     onDismiss: { personToQuickSend = nil }
                 )
+            }
+            .sheet(isPresented: $showingGeminiSettings) {
+                GeminiSettingsSheet(onDismiss: { showingGeminiSettings = false })
             }
             .onChange(of: notificationManager.pendingQuickSendPersonId) { newId in
                 guard let id = newId, let person = store.person(with: id) else { return }

@@ -211,6 +211,13 @@ public struct AddEditPersonSheet: View {
 
                     TextEditor(text: $customMessage)
                         .frame(minHeight: 100)
+
+                    GeminiWishAssistantView(
+                        recipientName: name,
+                        turningAge: computedTurningAge,
+                        platformName: socialPlatform.displayName,
+                        messageText: $customMessage
+                    )
                 }
 
                 if let error = errorMessage {
@@ -296,6 +303,23 @@ public struct AddEditPersonSheet: View {
         personToSave.customMessage = trimmedMsg
 
         onSave(personToSave)
+    }
+
+    private var computedTurningAge: Int? {
+        guard includesBirthYear else { return nil }
+        let calendar = Calendar.current
+        let bYear = calendar.component(.year, from: birthdayDate)
+        let month = calendar.component(.month, from: birthdayDate)
+        let day = calendar.component(.day, from: birthdayDate)
+        let currentYear = calendar.component(.year, from: Date())
+        var comp = DateComponents()
+        comp.year = currentYear
+        comp.month = month
+        comp.day = day
+        let today = calendar.startOfDay(for: Date())
+        let targetYear = (calendar.date(from: comp) ?? today) < today ? currentYear + 1 : currentYear
+        let age = targetYear - bYear
+        return age >= 0 ? age : nil
     }
 
     private var reminderHourComponent: Int {
